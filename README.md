@@ -6,24 +6,21 @@ Can we predict that a simulated particle will become unstable three time steps b
 
 13 simulation runs of 10,000 particles each, about 59 million rows of position, velocity and a stability flag. Run `v2_2` is removed, as the project instructions required. The data came from a shared course drive and is **not included**, so the notebook cannot be run from a fresh clone.
 
+## What the label looks like
+
+In the saved results for run `v2_6`, the unstable rows number exactly 448 time steps x 10,000 particles: every particle is flagged from the same step onward. The flag therefore describes a run at a moment in time, not a single particle.
+
 ## Approach
 
-- Label each row with the stability flag three steps ahead
-- Features: position, velocity, time since start, change in velocity
-- Model: depth-4 decision tree on one run (`v2_6`)
+- One row per run and time step, with features summarising all particles (velocity spread and size, how clumped the positions are, and how these changed over 3 steps)
+- Label: the run becomes unstable within the next 3 steps
+- Whole runs are held out for validation and testing
+- Logistic regression, a decision tree and a random forest are compared with a time-only baseline, using average precision
 
-## Results are not yet valid
+## Status: not yet run on the data
 
-The notebook reports perfect scores. Do not rely on them:
+The modelling code was rewritten in December 2026, with help from an AI coding assistant. It has been checked on synthetic data only, so there are **no results to report yet**.
 
-- Rows from the same particles and run are split at random into train and test, so information leaks between them.
-- Time since start is a feature and may give the answer away.
-- The hard-coded run list contains `v1_6`, which is not among the runs, and leaves out `v0_8`.
-- The ROC cell uses `y_proba` but defines `y_pr`.
-- The aggregated confusion matrix is three times the test set, and the code that builds it is not in the notebook.
+The earlier version reported perfect scores. Those were invalid: it split rows of a single run at random and used time as a feature.
 
-## Next steps
-
-1. Hold out whole runs for testing
-2. Compare against a baseline that uses only time
-3. Report precision and recall on the held-out runs
+With few unstable runs and only 3 warning steps in each, expect very few positive examples and unstable scores.
